@@ -259,17 +259,17 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
+   <!-- ========================================================= -->
     <!-- PARAMUKA 02: SIGN-IN VVIP (USERNAME & KATA LALUAN)       -->
     <!-- ========================================================= -->
     <section id="p2" class="paramuka">
       <div class="section-tag">[ PARAMUKA 02 // VVIP SIGN-IN GATE ]</div>
       <div class="note-box">
-        Akses eksklusif: Masukkan <strong>Username</strong> dan <strong>Kata Laluan</strong> VVIP untuk membuka <strong>Paramuka 03 (Koleksi Baju Retro Tambahan VVIP)</strong>.
+        Akses eksklusif: Masukkan <strong>Username</strong> (<code>uservvip1</code> – <code>uservvip10</code>) dan <strong>Kata Laluan</strong> VVIP yang sah untuk membuka <strong>Paramuka 03 (Koleksi Baju Retro Tambahan VVIP)</strong>.
       </div>
 
       <label for="vvipUsername">Username VVIP:</label>
-      <input id="vvipUsername" type="text" placeholder="Masukkan username VVIP" autocomplete="off" />
+      <input id="vvipUsername" type="text" placeholder="Contoh: uservvip1" autocomplete="off" />
 
       <label for="vvipPassword">Kata Laluan:</label>
       <input id="vvipPassword" type="password" placeholder="Masukkan kata laluan VVIP" autocomplete="off" />
@@ -321,14 +321,24 @@
 
   <script>
     // ===========================================================
-    // TETAPAN UTAMA — EDIT NOMBOR WHATSAPP & AKSES VVIP DI SINI
+    // TETAPAN UTAMA — NOMBOR WHATSAPP & 10 AKAUN VVIP
     // ===========================================================
     const CONFIG = {
       brandTitle: "BDM SHOP // RETRO TEE ARCHIVE",
       systemStatus: "[ONLINE]",
       sellerPhone: "60123456789", // Ganti dengan nombor WhatsApp penjual (format 601XXXXXXXX)
-      vvipUser: "vvip_retro",     // Username VVIP
-      vvipPass: "retro2026"       // Kata laluan VVIP
+      vvipAccounts: {
+        uservvip1: "BdmRetro#101",
+        uservvip2: "BdmRetro#202",
+        uservvip3: "BdmRetro#303",
+        uservvip4: "BdmRetro#404",
+        uservvip5: "BdmRetro#505",
+        uservvip6: "BdmRetro#606",
+        uservvip7: "BdmRetro#707",
+        uservvip8: "BdmRetro#808",
+        uservvip9: "BdmRetro#909",
+        uservvip10: "BdmRetro#1010"
+      }
     };
 
     const SIZES = ["S", "M", "L", "XL", "XXL"];
@@ -377,6 +387,7 @@
     ];
 
     let isVVIPAuthenticated = false;
+    let activeVVIPUser = "";
 
     function initApp() {
       document.getElementById("brandTitle").textContent = CONFIG.brandTitle;
@@ -432,8 +443,9 @@
       const p = document.getElementById("vvipPassword").value;
       const errEl = document.getElementById("vvipError");
 
-      if (u === CONFIG.vvipUser && p === CONFIG.vvipPass) {
+      if (Object.prototype.hasOwnProperty.call(CONFIG.vvipAccounts, u) && CONFIG.vvipAccounts[u] === p) {
         isVVIPAuthenticated = true;
+        activeVVIPUser = u;
         errEl.textContent = "";
         updateSessionLabel();
         goParamuka("p3");
@@ -444,6 +456,7 @@
 
     function logoutVVIP() {
       isVVIPAuthenticated = false;
+      activeVVIPUser = "";
       document.getElementById("vvipUsername").value = "";
       document.getElementById("vvipPassword").value = "";
       updateSessionLabel();
@@ -452,7 +465,7 @@
 
     function updateSessionLabel() {
       document.getElementById("sessionIndicator").textContent =
-        isVVIPAuthenticated ? "SESSION: VVIP VERIFIED" : "SESSION: PUBLIC";
+        isVVIPAuthenticated ? `SESSION: VVIP (${activeVVIPUser})` : "SESSION: PUBLIC";
     }
 
     function submitOrder(tier) {
@@ -490,8 +503,10 @@
       }
 
       const grandTotal = subtotal + shipCost;
+      const vvipLine = isVVIP ? `Akaun VVIP: ${activeVVIPUser}\n` : "";
       const message =
         `PESANAN BAJU [${tier}]:\n` +
+        vvipLine +
         `${selectedLines.join("\n")}\n` +
         `Kaedah: ${methodLabel} (RM${shipCost.toFixed(2)})\n` +
         `Lokasi COD/F2F/Alamat: ${locationText}\n` +
