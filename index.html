@@ -259,13 +259,13 @@
       </div>
     </section>
 
-   <!-- ========================================================= -->
+  <!-- ========================================================= -->
     <!-- PARAMUKA 02: SIGN-IN VVIP (USERNAME & KATA LALUAN)       -->
     <!-- ========================================================= -->
     <section id="p2" class="paramuka">
       <div class="section-tag">[ PARAMUKA 02 // VVIP SIGN-IN GATE ]</div>
       <div class="note-box">
-        Akses eksklusif: Masukkan <strong>Username</strong> (<code>uservvip1</code> – <code>uservvip10</code>) dan <strong>Kata Laluan</strong> VVIP yang sah untuk membuka <strong>Paramuka 03 (Koleksi Baju Retro Tambahan VVIP)</strong>.
+        Akses eksklusif: Masukkan <strong>Username</strong> (<code>uservvip1</code> – <code>uservvip10</code>) dan <strong>Kata Laluan</strong> VVIP yang sah untuk membuka <strong>Paramuka 03 (Koleksi Tambahan VVIP &amp; Panel Admin)</strong>.
       </div>
 
       <label for="vvipUsername">Username VVIP:</label>
@@ -283,31 +283,57 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- PARAMUKA 03: KOLEKSI BAJU RETRO TAMBAHAN (KHAS VVIP)      -->
+    <!-- PARAMUKA 03: KOLEKSI TAMBAHAN VVIP & PANEL ADMIN          -->
     <!-- ========================================================= -->
     <section id="p3" class="paramuka">
       <span class="vvip-badge">VVIP ACCESS VERIFIED</span>
-      <div class="section-tag">[ PARAMUKA 03 // KOLEKSI BAJU RETRO TAMBAHAN VVIP ]</div>
+      <div class="section-tag">[ PARAMUKA 03 // KOLEKSI TAMBAHAN VVIP ]</div>
       <div class="note-box">
-        Khas untuk pelanggan VVIP: Pilihan baju retro tambahan/terhad. Pilih saiz, kuantiti, dan kaedah Postage atau COD / F2F untuk dihantar ke WhatsApp penjual.
+        Khas untuk pelanggan VVIP: Pilih item, kuantiti, dan kaedah Postage atau COD / F2F untuk dihantar ke WhatsApp penjual.
+      </div>
+
+      <!-- PANEL ADMIN: TAMBAH BARANG VVIP BARU, HARGA, GAMBAR & SHIPPING -->
+      <div class="shipping-box" id="adminVvipPanel">
+        <div class="section-tag" style="margin-bottom: 10px;">[ ADMIN // TAMBAH ITEM VVIP BARU ]</div>
+        <div class="note-box" style="margin-bottom: 12px;">
+          Ruang khas admin untuk menambah item VVIP baharu termasuk <strong>Harga (RM)</strong>, <strong>URL Gambar (HTTPS)</strong>, dan <strong>Harga Shipping (RM)</strong>.
+        </div>
+
+        <label for="newVvipName">Nama Item VVIP:</label>
+        <input id="newVvipName" type="text" placeholder="Contoh: G17 / HK33 / 9x19mm Parabellum" />
+
+        <label for="newVvipDetail">Maklumat / Kuantiti Pek:</label>
+        <input id="newVvipDetail" type="text" placeholder="Contoh: Kuantiti pek 20 / Akses terhad VVIP" />
+
+        <label for="newVvipPrice">Harga Item (RM):</label>
+        <input id="newVvipPrice" type="number" min="1" step="0.01" placeholder="Contoh: 7999" />
+
+        <label for="newVvipImg">URL Gambar Item (HTTPS):</label>
+        <input id="newVvipImg" type="text" placeholder="https://contoh.com/gambar-item.jpg" />
+
+        <label for="newVvipShipping">Harga Shipping Tambahan (RM):</label>
+        <input id="newVvipShipping" type="number" min="0" step="0.01" value="10" placeholder="Contoh: 10" />
+
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="addVvipItem()">[ + TAMBAH ITEM KE PARAMUKA VVIP ]</button>
+          <button type="button" onclick="resetVvipItems()">[ RESET SENARAI VVIP ASAL ]</button>
+          <button type="button" onclick="copyVvipJson()">[ SALIN KOD SENARAI VVIP ]</button>
+        </div>
+        <div id="adminNotice" class="note-box" style="display:none; margin-top:12px;"></div>
       </div>
 
       <div id="vvipGrid" class="grid"></div>
 
       <div class="shipping-box">
         <label for="p3Method">Kaedah Penghantaran / Pertemuan (VVIP):</label>
-        <select id="p3Method">
-          <option value="Postage VVIP Semenanjung|10">Postage Semenanjung (+RM10.00)</option>
-          <option value="Postage VVIP Sabah/Sarawak|15">Postage Sabah / Sarawak (+RM15.00)</option>
-          <option value="COD / F2F VVIP|0">COD / F2F (RM0.00 - Lokasi pertemuan di bawah)</option>
-        </select>
+        <select id="p3Method"></select>
 
         <label for="p3Location">Lokasi COD / F2F atau Alamat Penghantaran:</label>
         <input id="p3Location" type="text" placeholder="Contoh: Lokasi F2F khas atau alamat pos" />
       </div>
 
       <div class="btn-row">
-        <button type="button" class="primary" onclick="submitOrder('VVIP RETRO')">[ HANTAR PESANAN VVIP KE WHATSAPP ]</button>
+        <button type="button" class="primary" onclick="submitOrder('VVIP')">[ HANTAR PESANAN VVIP KE WHATSAPP ]</button>
         <button type="button" onclick="goParamuka('p1')">[ KE PARAMUKA 01 ]</button>
         <button type="button" onclick="logoutVVIP()">[ LOG KELUAR VVIP ]</button>
       </div>
@@ -326,7 +352,8 @@
     const CONFIG = {
       brandTitle: "BDM SHOP // RETRO TEE ARCHIVE",
       systemStatus: "[ONLINE]",
-      sellerPhone: "60123456789", // Ganti dengan nombor WhatsApp penjual (format 601XXXXXXXX)
+      sellerPhone: "60142444671",
+      storageKey: "bdm_vvip_items_v2",
       vvipAccounts: {
         uservvip1: "BdmRetro#101",
         uservvip2: "BdmRetro#202",
@@ -341,7 +368,7 @@
       }
     };
 
-    const SIZES = ["S", "M", "L", "XL", "XXL"];
+    const SIZES = ["S", "M", "L", "XL", "XXL", "STD"];
 
     // Senarai Baju Retro Utama (Paramuka 01)
     const MAIN_ITEMS = [
@@ -368,56 +395,219 @@
       }
     ];
 
-    // Senarai Baju Retro Tambahan VVIP (Paramuka 03)
-    const VVIP_ITEMS = [
+    // Senarai Lalai Item VVIP (Paramuka 03)
+    const DEFAULT_VVIP_ITEMS = [
       {
-        id: "vvip-archive-01",
-        name: "VVIP Archive Piece #01 (Limited)",
-        detail: "Akses tambahan VVIP • Stok terhad",
-        price: 110,
-        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=VVIP+RETRO+ARCHIVE+01"
+        id: "vvip-g17",
+        name: "G17",
+        detail: "Akses tambahan VVIP",
+        price: 7999,
+        shipping: 10,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=G17"
       },
       {
-        id: "vvip-archive-02",
-        name: "VVIP Racing Special #02 (Limited)",
-        detail: "Akses tambahan VVIP • Kemasan khas",
-        price: 135,
-        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=VVIP+RETRO+SPECIAL+02"
+        id: "vvip-beretta-m9",
+        name: "Beretta M9",
+        detail: "Akses tambahan VVIP",
+        price: 6999,
+        shipping: 10,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=BERETTA+M9"
+      },
+      {
+        id: "vvip-9x19mm-parabellum",
+        name: "9×19mm Parabellum",
+        detail: "Kuantiti pek: 20 • Akses tambahan VVIP",
+        packQty: 20,
+        price: 400,
+        shipping: 10,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=9X19MM+PARABELLUM+(20)"
+      },
+      {
+        id: "vvip-hk33",
+        name: "HK33",
+        detail: "Akses tambahan VVIP",
+        price: 17999,
+        shipping: 15,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=HK33"
+      },
+      {
+        id: "vvip-hk53",
+        name: "HK53",
+        detail: "Akses tambahan VVIP",
+        price: 12950,
+        shipping: 15,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=HK53"
+      },
+      {
+        id: "vvip-556x45mm",
+        name: "5.56×45mm",
+        detail: "Kuantiti pek: 40 • Akses tambahan VVIP",
+        packQty: 40,
+        price: 699,
+        shipping: 10,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=5.56X45MM+(40)"
       }
     ];
 
+    let vvipItems = loadVvipItems();
     let isVVIPAuthenticated = false;
     let activeVVIPUser = "";
+
+    function loadVvipItems() {
+      try {
+        const saved = localStorage.getItem(CONFIG.storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_VVIP_ITEMS.map(item => ({ ...item }));
+    }
+
+    function saveVvipItems() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(vvipItems));
+      } catch (e) {}
+    }
 
     function initApp() {
       document.getElementById("brandTitle").textContent = CONFIG.brandTitle;
       document.getElementById("systemStatus").textContent = CONFIG.systemStatus;
-      renderItems("mainGrid", MAIN_ITEMS, "main");
-      renderItems("vvipGrid", VVIP_ITEMS, "vvip");
+      renderItems("mainGrid", MAIN_ITEMS, "main", false);
+      renderVvipSection();
       updateSessionLabel();
     }
 
-    function renderItems(targetId, items, prefix) {
+    function renderVvipSection() {
+      renderItems("vvipGrid", vvipItems, "vvip", true);
+      renderVvipShippingOptions();
+    }
+
+    function renderVvipShippingOptions() {
+      const selectEl = document.getElementById("p3Method");
+      const uniqueShippings = [...new Set(vvipItems.map(i => Number(i.shipping ?? 10)))];
+      if (!uniqueShippings.includes(10)) uniqueShippings.unshift(10);
+      if (!uniqueShippings.includes(0)) uniqueShippings.push(0);
+
+      const optionsHtml = uniqueShippings.map(cost => {
+        if (cost === 0) {
+          return `<option value="COD / F2F VVIP|0">COD / F2F (RM0.00 - Lokasi pertemuan di bawah)</option>`;
+        }
+        return `<option value="Postage VVIP (+RM${cost.toFixed(2)})|${cost}">Postage VVIP (+RM${cost.toFixed(2)})</option>`;
+      });
+
+      selectEl.innerHTML = optionsHtml.join("");
+    }
+
+    function renderItems(targetId, items, prefix, showDelete) {
       const target = document.getElementById(targetId);
       const sizeOptions = SIZES.map(sz => `<option value="${sz}">${sz}</option>`).join("");
 
-      target.innerHTML = items.map(item => `
-        <article class="item-card">
-          <div>
-            <img src="${item.img}" alt="${escapeAttr(item.name)}" />
-            <div class="item-title">${escapeHtml(item.name)}</div>
-            <div class="item-meta">${escapeHtml(item.detail)}</div>
-            <div class="item-price">Harga: RM${Number(item.price).toFixed(2)}</div>
-          </div>
-          <div>
-            <label for="${prefix}_size_${item.id}">Saiz:</label>
-            <select id="${prefix}_size_${item.id}">${sizeOptions}</select>
+      target.innerHTML = items.map(item => {
+        const shipVal = Number(item.shipping ?? 10);
+        const shipText = showDelete
+          ? `<div class="item-meta">Shipping Item: RM${shipVal.toFixed(2)}</div>`
+          : "";
+        const delBtn = showDelete
+          ? `<button type="button" onclick="deleteVvipItem('${escapeAttr(item.id)}')" style="margin-top:6px;">[ BUANG ITEM ]</button>`
+          : "";
 
-            <label for="${prefix}_qty_${item.id}">Kuantiti:</label>
-            <input id="${prefix}_qty_${item.id}" type="number" min="0" value="0" />
-          </div>
-        </article>
-      `).join("");
+        return `
+          <article class="item-card">
+            <div>
+              <img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" />
+              <div class="item-title">${escapeHtml(item.name)}</div>
+              <div class="item-meta">${escapeHtml(item.detail || "")}</div>
+              <div class="item-price">Harga: RM${Number(item.price).toFixed(2)}</div>
+              ${shipText}
+            </div>
+            <div>
+              <label for="${prefix}_size_${item.id}">Saiz / Jenis:</label>
+              <select id="${prefix}_size_${item.id}">${sizeOptions}</select>
+
+              <label for="${prefix}_qty_${item.id}">Kuantiti:</label>
+              <input id="${prefix}_qty_${item.id}" type="number" min="0" value="0" />
+              ${delBtn}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addVvipItem() {
+      const name = document.getElementById("newVvipName").value.trim();
+      const detail = document.getElementById("newVvipDetail").value.trim() || "Koleksi tambahan VVIP";
+      const price = parseFloat(document.getElementById("newVvipPrice").value);
+      const imgInput = document.getElementById("newVvipImg").value.trim();
+      const shipping = parseFloat(document.getElementById("newVvipShipping").value);
+
+      if (!name) {
+        alert("Sila masukkan nama item VVIP.");
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        alert("Sila masukkan harga item (RM) yang sah.");
+        return;
+      }
+
+      const safeImg = imgInput || `https://via.placeholder.com/340x180/18201c/ffffff?text=${encodeURIComponent(name.slice(0, 22))}`;
+      const safeShip = isNaN(shipping) || shipping < 0 ? 0 : shipping;
+
+      const newItem = {
+        id: "vvip-" + Date.now(),
+        name,
+        detail,
+        price,
+        shipping: safeShip,
+        img: safeImg
+      };
+
+      vvipItems.push(newItem);
+      saveVvipItems();
+      renderVvipSection();
+
+      document.getElementById("newVvipName").value = "";
+      document.getElementById("newVvipDetail").value = "";
+      document.getElementById("newVvipPrice").value = "";
+      document.getElementById("newVvipImg").value = "";
+      document.getElementById("newVvipShipping").value = "10";
+
+      showAdminNotice(`Item "${name}" (RM${price.toFixed(2)}, Shipping RM${safeShip.toFixed(2)}) berjaya ditambah.`);
+    }
+
+    function deleteVvipItem(itemId) {
+      vvipItems = vvipItems.filter(i => i.id !== itemId);
+      saveVvipItems();
+      renderVvipSection();
+      showAdminNotice("Item VVIP telah dipadam daripada senarai.");
+    }
+
+    function resetVvipItems() {
+      vvipItems = DEFAULT_VVIP_ITEMS.map(item => ({ ...item }));
+      saveVvipItems();
+      renderVvipSection();
+      showAdminNotice("Senarai item VVIP telah dikembalikan kepada senarai lalai baharu.");
+    }
+
+    function copyVvipJson() {
+      const jsonText = JSON.stringify(vvipItems, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonText).then(() => {
+          showAdminNotice("Kod senarai VVIP telah disalin ke clipboard.");
+        }).catch(() => {
+          showAdminNotice(jsonText);
+        });
+      } else {
+        showAdminNotice(jsonText);
+      }
+    }
+
+    function showAdminNotice(msg) {
+      const box = document.getElementById("adminNotice");
+      box.style.display = "block";
+      box.textContent = msg;
     }
 
     function goParamuka(id) {
@@ -475,7 +665,7 @@
         return;
       }
 
-      const items = isVVIP ? VVIP_ITEMS : MAIN_ITEMS;
+      const items = isVVIP ? vvipItems : MAIN_ITEMS;
       const prefix = isVVIP ? "vvip" : "main";
       const methodSelect = document.getElementById(isVVIP ? "p3Method" : "p1Method");
       const locInput = document.getElementById(isVVIP ? "p3Location" : "p1Location");
@@ -493,19 +683,20 @@
         if (qtyVal > 0) {
           const lineTotal = qtyVal * Number(item.price);
           subtotal += lineTotal;
-          selectedLines.push(`• ${item.name} [Saiz: ${sizeVal}] x${qtyVal} = RM${lineTotal.toFixed(2)}`);
+          const packNote = item.packQty ? ` (Pek ${item.packQty})` : "";
+          selectedLines.push(`• ${item.name}${packNote} [${sizeVal}] x${qtyVal} = RM${lineTotal.toFixed(2)}`);
         }
       });
 
       if (selectedLines.length === 0) {
-        alert("Sila pilih kuantiti sekurang-kurangnya 1 helai baju retro sebelum menghantar pesanan.");
+        alert("Sila pilih kuantiti sekurang-kurangnya 1 item sebelum menghantar pesanan.");
         return;
       }
 
       const grandTotal = subtotal + shipCost;
       const vvipLine = isVVIP ? `Akaun VVIP: ${activeVVIPUser}\n` : "";
       const message =
-        `PESANAN BAJU [${tier}]:\n` +
+        `PESANAN [${tier}]:\n` +
         vvipLine +
         `${selectedLines.join("\n")}\n` +
         `Kaedah: ${methodLabel} (RM${shipCost.toFixed(2)})\n` +
