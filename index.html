@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BDM SHOP // RETRO TEE ARCHIVE</title>
+  <style>
+    :root {
+      --bg: #080a09;
+      --surface: #0e1210;
+      --card: #131815;
+      --border: #28332d;
+      --border-soft: #1d2621;
+      --text: #e2ebe6;
+      --muted: #9aa9a1;
+      --accent: #ffffff;
+      --online: #8ce0ad;
+      --danger: #ff8c8c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Consolas, monospace;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .status-online { color: var(--online); font-weight: bold; }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .paramuka { display: none; }
+    .paramuka.active { display: block; }
+
+    .section-tag {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .note-box {
+      background: var(--card);
+      border-left: 3px solid var(--border);
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .item-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border: 1px solid var(--border-soft);
+      background: #090c0a;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .item-price {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .shipping-box {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      padding: 14px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1c2420;
+      border-color: var(--muted);
+    }
+
+    button.primary {
+      background: #1b241f;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    button.primary:hover { background: #27332c; }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    .vvip-badge {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 3px 8px;
+      font-size: 11px;
+      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <strong id="brandTitle">BDM SHOP // RETRO TEE ARCHIVE</strong>
+        &nbsp;|&nbsp;
+        STATUS: <span class="status-online" id="systemStatus">[ONLINE]</span>
+      </div>
+      <nav class="nav-group">
+        <button type="button" onclick="goParamuka('p1')">[01: BAJU RETRO UTAMA]</button>
+        <button type="button" onclick="openVVIP()">[02: VVIP SIGN-IN]</button>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- PARAMUKA 01: KOLEKSI BAJU RETRO UTAMA                     -->
+    <!-- ========================================================= -->
+    <section id="p1" class="paramuka active">
+      <div class="section-tag">[ PARAMUKA 01 // KOLEKSI BAJU RETRO UTAMA ]</div>
+      <div class="note-box">
+        Pilih baju retro kegemaran anda, tetapkan <strong>Saiz</strong> &amp; <strong>Kuantiti</strong>, kemudian pilih <strong>Postage</strong> atau <strong>COD / F2F</strong> untuk terus berhubung dengan penjual di WhatsApp bagi pembayaran.
+      </div>
+
+      <div id="mainGrid" class="grid"></div>
+
+      <div class="shipping-box">
+        <label for="p1Method">Kaedah Penghantaran / Pertemuan:</label>
+        <select id="p1Method">
+          <option value="Postage Semenanjung|10">Postage Semenanjung (+RM10.00)</option>
+          <option value="Postage Sabah/Sarawak|15">Postage Sabah / Sarawak (+RM15.00)</option>
+          <option value="COD / F2F|0">COD / F2F (RM0.00 - Lokasi pertemuan di bawah)</option>
+        </select>
+
+        <label for="p1Location">Lokasi COD / F2F atau Alamat Penghantaran:</label>
+        <input id="p1Location" type="text" placeholder="Contoh: KL / Shah Alam / Melaka atau alamat pos" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="submitOrder('RETRO UTAMA')">[ HANTAR PESANAN BAJU KE WHATSAPP ]</button>
+        <button type="button" onclick="openVVIP()">[ AKSES KOLEKSI VVIP (PARAMUKA 02 &amp; 03) ]</button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARAMUKA 02: SIGN-IN VVIP (USERNAME & KATA LALUAN)       -->
+    <!-- ========================================================= -->
+    <section id="p2" class="paramuka">
+      <div class="section-tag">[ PARAMUKA 02 // VVIP SIGN-IN GATE ]</div>
+      <div class="note-box">
+        Akses eksklusif: Masukkan <strong>Username</strong> dan <strong>Kata Laluan</strong> VVIP untuk membuka <strong>Paramuka 03 (Koleksi Baju Retro Tambahan VVIP)</strong>.
+      </div>
+
+      <label for="vvipUsername">Username VVIP:</label>
+      <input id="vvipUsername" type="text" placeholder="Masukkan username VVIP" autocomplete="off" />
+
+      <label for="vvipPassword">Kata Laluan:</label>
+      <input id="vvipPassword" type="password" placeholder="Masukkan kata laluan VVIP" autocomplete="off" />
+
+      <div id="vvipError" class="error-msg"></div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="loginVVIP()">[ SIGN IN -&gt; BUKA KOLEKSI VVIP ]</button>
+        <button type="button" onclick="goParamuka('p1')">[ KEMBALI KE BAJU RETRO UTAMA ]</button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARAMUKA 03: KOLEKSI BAJU RETRO TAMBAHAN (KHAS VVIP)      -->
+    <!-- ========================================================= -->
+    <section id="p3" class="paramuka">
+      <span class="vvip-badge">VVIP ACCESS VERIFIED</span>
+      <div class="section-tag">[ PARAMUKA 03 // KOLEKSI BAJU RETRO TAMBAHAN VVIP ]</div>
+      <div class="note-box">
+        Khas untuk pelanggan VVIP: Pilihan baju retro tambahan/terhad. Pilih saiz, kuantiti, dan kaedah Postage atau COD / F2F untuk dihantar ke WhatsApp penjual.
+      </div>
+
+      <div id="vvipGrid" class="grid"></div>
+
+      <div class="shipping-box">
+        <label for="p3Method">Kaedah Penghantaran / Pertemuan (VVIP):</label>
+        <select id="p3Method">
+          <option value="Postage VVIP Semenanjung|10">Postage Semenanjung (+RM10.00)</option>
+          <option value="Postage VVIP Sabah/Sarawak|15">Postage Sabah / Sarawak (+RM15.00)</option>
+          <option value="COD / F2F VVIP|0">COD / F2F (RM0.00 - Lokasi pertemuan di bawah)</option>
+        </select>
+
+        <label for="p3Location">Lokasi COD / F2F atau Alamat Penghantaran:</label>
+        <input id="p3Location" type="text" placeholder="Contoh: Lokasi F2F khas atau alamat pos" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="submitOrder('VVIP RETRO')">[ HANTAR PESANAN VVIP KE WHATSAPP ]</button>
+        <button type="button" onclick="goParamuka('p1')">[ KE PARAMUKA 01 ]</button>
+        <button type="button" onclick="logoutVVIP()">[ LOG KELUAR VVIP ]</button>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>BDM SHOP // RETRO TEE ORDER SYSTEM</span>
+      <span id="sessionIndicator">SESSION: PUBLIC</span>
+    </footer>
+  </div>
+
+  <script>
+    // ===========================================================
+    // TETAPAN UTAMA — EDIT NOMBOR WHATSAPP & AKSES VVIP DI SINI
+    // ===========================================================
+    const CONFIG = {
+      brandTitle: "BDM SHOP // RETRO TEE ARCHIVE",
+      systemStatus: "[ONLINE]",
+      sellerPhone: "60123456789", // Ganti dengan nombor WhatsApp penjual (format 601XXXXXXXX)
+      vvipUser: "vvip_retro",     // Username VVIP
+      vvipPass: "retro2026"       // Kata laluan VVIP
+    };
+
+    const SIZES = ["S", "M", "L", "XL", "XXL"];
+
+    // Senarai Baju Retro Utama (Paramuka 01)
+    const MAIN_ITEMS = [
+      {
+        id: "retro-90s-tour",
+        name: "90s World Tour Bootleg Tee",
+        detail: "Faded charcoal • Heavy cotton",
+        price: 65,
+        img: "https://via.placeholder.com/340x180/131815/e2ebe6?text=90S+WORLD+TOUR+TEE"
+      },
+      {
+        id: "retro-motorsport",
+        name: "Vintage Motorsport Pit Crew Tee",
+        detail: "Washed black • Boxy retro fit",
+        price: 75,
+        img: "https://via.placeholder.com/340x180/131815/e2ebe6?text=RETRO+MOTORSPORT+TEE"
+      },
+      {
+        id: "retro-skate-graphic",
+        name: "80s Street Skate Graphic Tee",
+        detail: "Cracked print • Single stitch vibe",
+        price: 60,
+        img: "https://via.placeholder.com/340x180/131815/e2ebe6?text=80S+SKATE+GRAPHIC+TEE"
+      }
+    ];
+
+    // Senarai Baju Retro Tambahan VVIP (Paramuka 03)
+    const VVIP_ITEMS = [
+      {
+        id: "vvip-archive-01",
+        name: "VVIP Archive Piece #01 (Limited)",
+        detail: "Akses tambahan VVIP • Stok terhad",
+        price: 110,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=VVIP+RETRO+ARCHIVE+01"
+      },
+      {
+        id: "vvip-archive-02",
+        name: "VVIP Racing Special #02 (Limited)",
+        detail: "Akses tambahan VVIP • Kemasan khas",
+        price: 135,
+        img: "https://via.placeholder.com/340x180/18201c/ffffff?text=VVIP+RETRO+SPECIAL+02"
+      }
+    ];
+
+    let isVVIPAuthenticated = false;
+
+    function initApp() {
+      document.getElementById("brandTitle").textContent = CONFIG.brandTitle;
+      document.getElementById("systemStatus").textContent = CONFIG.systemStatus;
+      renderItems("mainGrid", MAIN_ITEMS, "main");
+      renderItems("vvipGrid", VVIP_ITEMS, "vvip");
+      updateSessionLabel();
+    }
+
+    function renderItems(targetId, items, prefix) {
+      const target = document.getElementById(targetId);
+      const sizeOptions = SIZES.map(sz => `<option value="${sz}">${sz}</option>`).join("");
+
+      target.innerHTML = items.map(item => `
+        <article class="item-card">
+          <div>
+            <img src="${item.img}" alt="${escapeAttr(item.name)}" />
+            <div class="item-title">${escapeHtml(item.name)}</div>
+            <div class="item-meta">${escapeHtml(item.detail)}</div>
+            <div class="item-price">Harga: RM${Number(item.price).toFixed(2)}</div>
+          </div>
+          <div>
+            <label for="${prefix}_size_${item.id}">Saiz:</label>
+            <select id="${prefix}_size_${item.id}">${sizeOptions}</select>
+
+            <label for="${prefix}_qty_${item.id}">Kuantiti:</label>
+            <input id="${prefix}_qty_${item.id}" type="number" min="0" value="0" />
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function goParamuka(id) {
+      if (id === "p3" && !isVVIPAuthenticated) {
+        goParamuka("p2");
+        return;
+      }
+      document.querySelectorAll(".paramuka").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function openVVIP() {
+      document.getElementById("vvipError").textContent = "";
+      if (isVVIPAuthenticated) {
+        goParamuka("p3");
+      } else {
+        goParamuka("p2");
+      }
+    }
+
+    function loginVVIP() {
+      const u = document.getElementById("vvipUsername").value.trim();
+      const p = document.getElementById("vvipPassword").value;
+      const errEl = document.getElementById("vvipError");
+
+      if (u === CONFIG.vvipUser && p === CONFIG.vvipPass) {
+        isVVIPAuthenticated = true;
+        errEl.textContent = "";
+        updateSessionLabel();
+        goParamuka("p3");
+      } else {
+        errEl.textContent = "Akses ditolak: Username atau kata laluan VVIP tidak tepat.";
+      }
+    }
+
+    function logoutVVIP() {
+      isVVIPAuthenticated = false;
+      document.getElementById("vvipUsername").value = "";
+      document.getElementById("vvipPassword").value = "";
+      updateSessionLabel();
+      goParamuka("p1");
+    }
+
+    function updateSessionLabel() {
+      document.getElementById("sessionIndicator").textContent =
+        isVVIPAuthenticated ? "SESSION: VVIP VERIFIED" : "SESSION: PUBLIC";
+    }
+
+    function submitOrder(tier) {
+      const isVVIP = tier.includes("VVIP");
+      if (isVVIP && !isVVIPAuthenticated) {
+        goParamuka("p2");
+        return;
+      }
+
+      const items = isVVIP ? VVIP_ITEMS : MAIN_ITEMS;
+      const prefix = isVVIP ? "vvip" : "main";
+      const methodSelect = document.getElementById(isVVIP ? "p3Method" : "p1Method");
+      const locInput = document.getElementById(isVVIP ? "p3Location" : "p1Location");
+
+      const [methodLabel, shipCostStr] = methodSelect.value.split("|");
+      const shipCost = Number(shipCostStr) || 0;
+      const locationText = locInput.value.trim() || "Tidak dinyatakan";
+
+      const selectedLines = [];
+      let subtotal = 0;
+
+      items.forEach(item => {
+        const sizeVal = document.getElementById(`${prefix}_size_${item.id}`).value;
+        const qtyVal = parseInt(document.getElementById(`${prefix}_qty_${item.id}`).value, 10) || 0;
+        if (qtyVal > 0) {
+          const lineTotal = qtyVal * Number(item.price);
+          subtotal += lineTotal;
+          selectedLines.push(`• ${item.name} [Saiz: ${sizeVal}] x${qtyVal} = RM${lineTotal.toFixed(2)}`);
+        }
+      });
+
+      if (selectedLines.length === 0) {
+        alert("Sila pilih kuantiti sekurang-kurangnya 1 helai baju retro sebelum menghantar pesanan.");
+        return;
+      }
+
+      const grandTotal = subtotal + shipCost;
+      const message =
+        `PESANAN BAJU [${tier}]:\n` +
+        `${selectedLines.join("\n")}\n` +
+        `Kaedah: ${methodLabel} (RM${shipCost.toFixed(2)})\n` +
+        `Lokasi COD/F2F/Alamat: ${locationText}\n` +
+        `Jumlah Keseluruhan: RM${grandTotal.toFixed(2)}\n` +
+        `--- Sila sahkan pembayaran & detail penghantaran ---`;
+
+      const cleanPhone = CONFIG.sellerPhone.replace(/\D/g, "");
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
