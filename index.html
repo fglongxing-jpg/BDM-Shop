@@ -259,20 +259,20 @@
       </div>
     </section>
 
-  <!-- ========================================================= -->
-    <!-- PARAMUKA 02: SIGN-IN VVIP (USERNAME & KATA LALUAN)       -->
+<!-- ========================================================= -->
+    <!-- PARAMUKA 02: SIGN-IN VVIP / ADMIN (1 ID & KATA LALUAN)    -->
     <!-- ========================================================= -->
     <section id="p2" class="paramuka">
-      <div class="section-tag">[ PARAMUKA 02 // VVIP SIGN-IN GATE ]</div>
+      <div class="section-tag">[ PARAMUKA 02 // VVIP &amp; ADMIN SIGN-IN GATE ]</div>
       <div class="note-box">
-        Akses eksklusif: Masukkan <strong>Username</strong> (<code>uservvip1</code> – <code>uservvip10</code>) dan <strong>Kata Laluan</strong> VVIP yang sah untuk membuka <strong>Paramuka 03 (Koleksi Tambahan VVIP &amp; Panel Admin)</strong>.
+        Akses eksklusif: Masukkan <strong>ID Admin</strong> (<code>admin</code>) dan <strong>Kata Laluan</strong> yang sah untuk membuka <strong>Paramuka 03 (Koleksi Tambahan VVIP &amp; Panel Admin)</strong>.
       </div>
 
-      <label for="vvipUsername">Username VVIP:</label>
-      <input id="vvipUsername" type="text" placeholder="Contoh: uservvip1" autocomplete="off" />
+      <label for="vvipUsername">ID Admin:</label>
+      <input id="vvipUsername" type="text" placeholder="Masukkan ID admin" autocomplete="off" />
 
       <label for="vvipPassword">Kata Laluan:</label>
-      <input id="vvipPassword" type="password" placeholder="Masukkan kata laluan VVIP" autocomplete="off" />
+      <input id="vvipPassword" type="password" placeholder="Masukkan kata laluan" autocomplete="off" />
 
       <div id="vvipError" class="error-msg"></div>
 
@@ -286,10 +286,10 @@
     <!-- PARAMUKA 03: KOLEKSI TAMBAHAN VVIP & PANEL ADMIN          -->
     <!-- ========================================================= -->
     <section id="p3" class="paramuka">
-      <span class="vvip-badge">VVIP ACCESS VERIFIED</span>
+      <span class="vvip-badge" id="accessBadge">VVIP / ADMIN ACCESS VERIFIED</span>
       <div class="section-tag">[ PARAMUKA 03 // KOLEKSI TAMBAHAN VVIP ]</div>
       <div class="note-box">
-        Khas untuk pelanggan VVIP: Pilih item, kuantiti, dan kaedah Postage atau COD / F2F untuk dihantar ke WhatsApp penjual.
+        Khas untuk akses VVIP / Admin: Pilih item, kuantiti, dan kaedah Postage atau COD / F2F untuk dihantar ke WhatsApp penjual.
       </div>
 
       <!-- PANEL ADMIN: TAMBAH BARANG VVIP BARU, HARGA, GAMBAR & SHIPPING -->
@@ -335,7 +335,7 @@
       <div class="btn-row">
         <button type="button" class="primary" onclick="submitOrder('VVIP')">[ HANTAR PESANAN VVIP KE WHATSAPP ]</button>
         <button type="button" onclick="goParamuka('p1')">[ KE PARAMUKA 01 ]</button>
-        <button type="button" onclick="logoutVVIP()">[ LOG KELUAR VVIP ]</button>
+        <button type="button" onclick="logoutVVIP()">[ LOG KELUAR ]</button>
       </div>
     </section>
 
@@ -347,25 +347,15 @@
 
   <script>
     // ===========================================================
-    // TETAPAN UTAMA — NOMBOR WHATSAPP & 10 AKAUN VVIP
+    // TETAPAN UTAMA — NOMBOR WHATSAPP & 1 AKAUN ADMIN SAHAJA
     // ===========================================================
     const CONFIG = {
       brandTitle: "BDM SHOP // RETRO TEE ARCHIVE",
       systemStatus: "[ONLINE]",
       sellerPhone: "60142444671",
-      storageKey: "bdm_vvip_items_v2",
-      vvipAccounts: {
-        uservvip1: "BdmRetro#101",
-        uservvip2: "BdmRetro#202",
-        uservvip3: "BdmRetro#303",
-        uservvip4: "BdmRetro#404",
-        uservvip5: "BdmRetro#505",
-        uservvip6: "BdmRetro#606",
-        uservvip7: "BdmRetro#707",
-        uservvip8: "BdmRetro#808",
-        uservvip9: "BdmRetro#909",
-        uservvip10: "BdmRetro#1010"
-      }
+      storageKey: "bdm_vvip_items_v3",
+      adminId: "admin",
+      adminPass: "bethebestourbdm17"
     };
 
     const SIZES = ["S", "M", "L", "XL", "XXL", "STD"];
@@ -481,7 +471,12 @@
     }
 
     function renderVvipSection() {
-      renderItems("vvipGrid", vvipItems, "vvip", true);
+      const canManage = isVVIPAuthenticated && activeVVIPUser === CONFIG.adminId;
+      const adminPanel = document.getElementById("adminVvipPanel");
+      if (adminPanel) {
+        adminPanel.style.display = canManage ? "block" : "none";
+      }
+      renderItems("vvipGrid", vvipItems, "vvip", canManage);
       renderVvipShippingOptions();
     }
 
@@ -537,6 +532,11 @@
     }
 
     function addVvipItem() {
+      if (!(isVVIPAuthenticated && activeVVIPUser === CONFIG.adminId)) {
+        alert("Akses admin diperlukan untuk menambah item.");
+        return;
+      }
+
       const name = document.getElementById("newVvipName").value.trim();
       const detail = document.getElementById("newVvipDetail").value.trim() || "Koleksi tambahan VVIP";
       const price = parseFloat(document.getElementById("newVvipPrice").value);
@@ -578,6 +578,7 @@
     }
 
     function deleteVvipItem(itemId) {
+      if (!(isVVIPAuthenticated && activeVVIPUser === CONFIG.adminId)) return;
       vvipItems = vvipItems.filter(i => i.id !== itemId);
       saveVvipItems();
       renderVvipSection();
@@ -585,6 +586,7 @@
     }
 
     function resetVvipItems() {
+      if (!(isVVIPAuthenticated && activeVVIPUser === CONFIG.adminId)) return;
       vvipItems = DEFAULT_VVIP_ITEMS.map(item => ({ ...item }));
       saveVvipItems();
       renderVvipSection();
@@ -592,6 +594,7 @@
     }
 
     function copyVvipJson() {
+      if (!(isVVIPAuthenticated && activeVVIPUser === CONFIG.adminId)) return;
       const jsonText = JSON.stringify(vvipItems, null, 2);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(jsonText).then(() => {
@@ -633,14 +636,15 @@
       const p = document.getElementById("vvipPassword").value;
       const errEl = document.getElementById("vvipError");
 
-      if (Object.prototype.hasOwnProperty.call(CONFIG.vvipAccounts, u) && CONFIG.vvipAccounts[u] === p) {
+      if (u === CONFIG.adminId && p === CONFIG.adminPass) {
         isVVIPAuthenticated = true;
         activeVVIPUser = u;
         errEl.textContent = "";
         updateSessionLabel();
+        renderVvipSection();
         goParamuka("p3");
       } else {
-        errEl.textContent = "Akses ditolak: Username atau kata laluan VVIP tidak tepat.";
+        errEl.textContent = "Akses ditolak: ID admin atau kata laluan tidak tepat.";
       }
     }
 
@@ -650,12 +654,17 @@
       document.getElementById("vvipUsername").value = "";
       document.getElementById("vvipPassword").value = "";
       updateSessionLabel();
+      renderVvipSection();
       goParamuka("p1");
     }
 
     function updateSessionLabel() {
       document.getElementById("sessionIndicator").textContent =
-        isVVIPAuthenticated ? `SESSION: VVIP (${activeVVIPUser})` : "SESSION: PUBLIC";
+        isVVIPAuthenticated ? `SESSION: ADMIN (${activeVVIPUser})` : "SESSION: PUBLIC";
+      const badge = document.getElementById("accessBadge");
+      if (badge) {
+        badge.textContent = isVVIPAuthenticated ? "ADMIN ACCESS VERIFIED" : "VVIP ACCESS REQUIRED";
+      }
     }
 
     function submitOrder(tier) {
@@ -694,7 +703,7 @@
       }
 
       const grandTotal = subtotal + shipCost;
-      const vvipLine = isVVIP ? `Akaun VVIP: ${activeVVIPUser}\n` : "";
+      const vvipLine = isVVIP ? `Sesi: ${activeVVIPUser}\n` : "";
       const message =
         `PESANAN [${tier}]:\n` +
         vvipLine +
