@@ -51,7 +51,6 @@
 
     .status-online { color: var(--online); font-weight: bold; }
     .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
-
     .paramuka { display: none; }
     .paramuka.active { display: block; }
 
@@ -220,9 +219,7 @@
   <div class="container">
     <header class="topbar">
       <div>
-        <strong id="brandTitle">BDM SHOP // RETRO TEE ARCHIVE</strong>
-        &nbsp;|&nbsp;
-        STATUS: <span class="status-online" id="systemStatus">[ONLINE]</span>
+        <strong id="brandTitle">BDM SHOP // RETRO TEE ARCHIVE</strong> &nbsp;|&nbsp; STATUS: <span class="status-online" id="systemStatus">[ONLINE]</span>
       </div>
       <nav class="nav-group">
         <button type="button" onclick="goParamuka('p1')">[01: BAJU RETRO UTAMA]</button>
@@ -259,7 +256,7 @@
       </div>
     </section>
 
-<!-- ========================================================= -->
+    <!-- ========================================================= -->
     <!-- PARAMUKA 02: SIGN-IN VVIP & ADMIN                         -->
     <!-- ========================================================= -->
     <section id="p2" class="paramuka">
@@ -369,6 +366,8 @@
         uservvip10: "BdmRetro#1010"
       }
     };
+
+    const SIZES = ["S", "M", "L", "XL", "XXL", "STD"];
 
     // Senarai Baju Retro Utama (Paramuka 01)
     const MAIN_ITEMS = [
@@ -510,6 +509,7 @@
     function renderItems(targetId, items, prefix, showDelete) {
       const target = document.getElementById(targetId);
       const sizeOptions = SIZES.map(sz => `<option value="${sz}">${sz}</option>`).join("");
+      const isVvip = prefix === "vvip";
 
       target.innerHTML = items.map(item => {
         const shipVal = Number(item.shipping ?? 10);
@@ -519,6 +519,12 @@
         const delBtn = showDelete
           ? `<button type="button" onclick="deleteVvipItem('${escapeAttr(item.id)}')" style="margin-top:6px;">[ BUANG ITEM ]</button>`
           : "";
+        const sizeField = isVvip
+          ? ""
+          : `
+              <label for="${prefix}_size_${item.id}">Saiz / Jenis:</label>
+              <select id="${prefix}_size_${item.id}">${sizeOptions}</select>
+            `;
 
         return `
           <article class="item-card">
@@ -530,9 +536,7 @@
               ${shipText}
             </div>
             <div>
-              <label for="${prefix}_size_${item.id}">Saiz / Jenis:</label>
-              <select id="${prefix}_size_${item.id}">${sizeOptions}</select>
-
+              ${sizeField}
               <label for="${prefix}_qty_${item.id}">Kuantiti:</label>
               <input id="${prefix}_qty_${item.id}" type="number" min="0" value="0" />
               ${delBtn}
@@ -670,7 +674,7 @@
       activeVVIPUser = "";
       isAdminSession = false;
       document.getElementById("vvipUsername").value = "";
-     document.getElementById("vvipPassword").value = "";
+      document.getElementById("vvipPassword").value = "";
       updateSessionLabel();
       renderVvipSection();
       goParamuka("p1");
@@ -718,13 +722,15 @@
       let subtotal = 0;
 
       items.forEach(item => {
-        const sizeVal = document.getElementById(`${prefix}_size_${item.id}`).value;
+        const sizeEl = document.getElementById(`${prefix}_size_${item.id}`);
+        const sizeVal = sizeEl ? sizeEl.value : "";
         const qtyVal = parseInt(document.getElementById(`${prefix}_qty_${item.id}`).value, 10) || 0;
         if (qtyVal > 0) {
           const lineTotal = qtyVal * Number(item.price);
           subtotal += lineTotal;
           const packNote = item.packQty ? ` (Pek ${item.packQty})` : "";
-          selectedLines.push(`• ${item.name}${packNote} [${sizeVal}] x${qtyVal} = RM${lineTotal.toFixed(2)}`);
+          const sizePart = isVVIP ? "" : ` [${sizeVal}]`;
+          selectedLines.push(`• ${item.name}${packNote}${sizePart} x${qtyVal} = RM${lineTotal.toFixed(2)}`);
         }
       });
 
